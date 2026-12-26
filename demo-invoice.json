@@ -1,0 +1,10 @@
+{
+  "invoice_id": "inv_16c5f4040692",
+  "destination": "GDFMSIKQFHTVVNTIK3NAOES5RIQDFVC53LDJ7ZUGAU72NO4VDOV5UAOJ",
+  "amount_xlm": "12.5",
+  "description": "Demo: logo design",
+  "memo": "oi-ffbd3f5b9c9b4a45",
+  "created_at": 1797837992,
+  "expires_at": 1798442792,
+  "settled_tx_hash": "3b0f6a824eb00b01b59bbb8a31fad0dac507678161f486bffdace852c3ca9bc4"
+}
