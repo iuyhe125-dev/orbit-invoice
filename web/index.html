@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>OrbitInvoice — verify a Stellar testnet invoice</title>
+<style>body{font-family:system-ui,sans-serif;max-width:640px;margin:40px auto;padding:0 16px}
+label{display:block;margin:12px 0 4px}input{width:100%;padding:8px}button{margin-top:16px;padding:10px 20px}
+#out{margin-top:16px;white-space:pre-wrap;word-break:break-all}</style></head>
+<body>
+<h1>OrbitInvoice verifier</h1>
+<p>Paste an invoice's destination, amount and memo. This page checks Stellar
+testnet Horizon for a payment that settles it — no backend, no keys.</p>
+<label>Destination (G…)<input id="dest"></label>
+<label>Amount (XLM)<input id="amt" type="number" step="any"></label>
+<label>Memo<input id="memo"></label>
+<button id="go">Verify on testnet</button>
+<div id="out"></div>
+<script>
+const H = "https://horizon-testnet.stellar.org";
+document.getElementById("go").onclick = async () => {
+  const dest = document.getElementById("dest").value.trim();
+  const amt = parseFloat(document.getElementById("amt").value);
+  const memo = document.getElementById("memo").value.trim();
+  const out = document.getElementById("out");
+  out.textContent = "Checking Horizon…";
+  try {
+    const page = await (await fetch(`${H}/accounts/${dest}/payments?order=desc&limit=50`)).json();
+    for (const rec of page._embedded.records) {
+      if (rec.type !== "payment" || rec.asset_type !== "native") continue;
+      if (parseFloat(rec.amount) < amt) continue;
+      const tx = await (await fetch(`${H}/transactions/${rec.transaction_hash}`)).json();
+      if (tx.memo === memo) {
+        out.textContent = `PAID ✅ ${rec.amount} XLM\nTx: ${rec.transaction_hash}\nhttps://stellar.expert/explorer/testnet/tx/${rec.transaction_hash}`;
+        return;
+      }
+    }
+    out.textContent = "UNPAID: no matching payment found.";
+  } catch (e) { out.textContent = "Error: " + e.message; }
+};
+</script>
+</body></html>
